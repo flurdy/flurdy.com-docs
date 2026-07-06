@@ -7,7 +7,7 @@
    <meta name="description"
       content="Use Claude Code and Codex hooks to show repository, branch and agent state in Kitty terminal tab titles." />
    <meta name="keywords"
-      content="kitty,terminal,claude code,codex,hooks,tab title,bash,fish" />
+      content="kitty,terminal,claude code,codex,pi.dev,hooks,tab title,bash,fish" />
    <link rel="shortcut icon" href="/favicon.ico" />
    <link rel="stylesheet" href="docs.css" />
    <script>
@@ -59,7 +59,7 @@
 
          <div id="jib">
             First published: June 2026.
-            Last updated: 15th June 2026.
+            Last updated: 6th July 2026.
          </div>
 
          <aside id="starboard">
@@ -86,6 +86,7 @@
                         <li><a href="#roles">Persistent session roles</a></li>
                         <li><a href="#beads">Beads task IDs</a></li>
                         <li><a href="#states">More agent states</a></li>
+                        <li><a href="#pi">Pi extension support</a></li>
                         <li><a href="#logging">Debug logging</a></li>
                      </ul>
                   </li>
@@ -109,7 +110,9 @@
                   Both coding agents expose lifecycle hooks. Those hooks can call a
                   small script which uses Kitty remote control to update the current
                   tab title. A shell prompt hook restores the normal directory title
-                  after the agent exits.
+                  after the agent exits. I use the same title convention with
+                  <a href="https://pi.dev/">Pi</a> too, but Pi's extension model is
+                  different enough that it is only noted briefly below.
                </p>
             </section>
 
@@ -1052,6 +1055,24 @@ esac</code></pre>
     esac
     ;;
 esac</code></pre>
+
+               <h3 id="pi">Pi extension support</h3>
+
+               <p>
+                  I also use these titles with <a href="https://pi.dev/">Pi</a>.
+                  That setup does not fit neatly into the Claude Code and Codex hook
+                  snippets above because Pi exposes an extension API instead of the
+                  same JSON hook files.
+               </p>
+
+               <p>
+                  Rather than duplicate a longer Pi-specific implementation here, I
+                  keep it with my other agent helpers in
+                  <a href="https://github.com/flurdy/ai-tools">flurdy/ai-tools</a>.
+                  The useful part is the same: listen to agent, turn and tool
+                  lifecycle events, derive the repository label in the same style,
+                  and set a compact terminal title for the active session.
+               </p>
 
                <h3 id="logging">Log hook events while tuning</h3>
 
