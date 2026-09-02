@@ -3,9 +3,9 @@
 <head>
    <meta charset="UTF-8" />
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-   <title>Useful Kitty tab titles for Claude Code and Codex</title>
+   <title>Useful Kitty tab titles for Claude Code, Codex and Pi</title>
    <meta name="description"
-      content="Use Claude Code and Codex hooks to show repository, branch and agent state in Kitty terminal tab titles." />
+      content="Use Claude Code and Codex hooks or a Pi extension to show repository, branch and agent state in Kitty terminal tab titles." />
    <meta name="keywords"
       content="kitty,terminal,claude code,codex,pi.dev,hooks,tab title,bash,fish" />
    <link rel="shortcut icon" href="/favicon.ico" />
@@ -41,7 +41,7 @@
 
          <header>
             <p class="eyebrow">Terminal workflow</p>
-            <h1>Useful Kitty tab titles for Claude Code and Codex</h1>
+            <h1>Useful Kitty tab titles for Claude Code, Codex and Pi</h1>
             <p class="subtitle">
                Show which repository an agent is working in, what it is doing,
                and when it needs attention.
@@ -59,7 +59,7 @@
 
          <div id="jib">
             First published: June 2026.
-            Last updated: 6th July 2026.
+            Last updated: 2nd September 2026.
          </div>
 
          <aside id="starboard">
@@ -107,12 +107,11 @@
                   waiting for permission, or finished.
                </p>
                <p>
-                  Both coding agents expose lifecycle hooks. Those hooks can call a
-                  small script which uses Kitty remote control to update the current
-                  tab title. A shell prompt hook restores the normal directory title
-                  after the agent exits. I use the same title convention with
-                  <a href="https://pi.dev/">Pi</a> too, but Pi's extension model is
-                  different enough that it is only noted briefly below.
+                  Claude Code and Codex expose lifecycle hooks, while
+                  <a href="https://pi.dev/">Pi</a> exposes an extension API. Each can
+                  drive a small title writer which uses Kitty remote control to update
+                  the current tab. A shell prompt hook restores the normal directory
+                  title after the agent exits.
                </p>
             </section>
 
@@ -123,7 +122,7 @@
                <div class="tab-demo" aria-label="Example Kitty tab titles">
                   <span class="tab active">C flurdy.com/docs &#9881;</span>
                   <span class="tab">X dotfiles &#10067;</span>
-                  <span class="tab">C tulipan/ABC-123 &#10004;</span>
+                  <span class="tab">&#960; agents/ABC-123 &#10004;</span>
                </div>
 
                <div class="result-advanced">
@@ -141,7 +140,7 @@
 
                <p>A compact title can contain:</p>
                <ul>
-                  <li>the agent: <code>C</code> for Claude Code or <code>X</code> for Codex;</li>
+                  <li>the agent: <code>C</code> for Claude Code, <code>X</code> for Codex or <code>&#960;</code> for Pi;</li>
                   <li>the Git repository, or current directory outside Git;</li>
                   <li>a shortened branch or task identifier; and</li>
                   <li>a state marker showing what the agent is doing.</li>
@@ -195,7 +194,7 @@
                <ul>
                   <li><a href="https://sw.kovidgoyal.net/kitty/">Kitty</a> terminal;</li>
                   <li>Bash, Git and <a href="https://jqlang.github.io/jq/">jq</a>;</li>
-                  <li>Claude Code, Codex, or both; and</li>
+                  <li>Claude Code, Codex, Pi, or any combination; and</li>
                   <li>optionally Fish for the shell-title reset shown below.</li>
                </ul>
 
@@ -1067,11 +1066,29 @@ esac</code></pre>
 
                <p>
                   Rather than duplicate a longer Pi-specific implementation here, I
-                  keep it with my other agent helpers in
-                  <a href="https://github.com/flurdy/ai-tools">flurdy/ai-tools</a>.
-                  The useful part is the same: listen to agent, turn and tool
-                  lifecycle events, derive the repository label in the same style,
-                  and set a compact terminal title for the active session.
+                  keep the
+                  <a href="https://github.com/flurdy/ai-tools/tree/main/pi/kitty-tab-title">Pi Kitty tab-title extension</a>
+                  with my other agent helpers. It listens to agent, turn and tool
+                  lifecycle events, derives the repository label in the same style,
+                  and sets a compact terminal title for the active session.
+               </p>
+
+               <p>
+                  The extension also listens for the optional
+                  <code>rpiv:ask-user:blocked</code> event. While a structured
+                  <code>ask_user_question</code> questionnaire is waiting for human
+                  input, the title shows <code>❓</code>; answering, cancelling, a
+                  tool failure or tool completion restores the normal lifecycle state.
+                  There is no hard
+                  dependency on the question package, so the title extension still
+                  works when that package is absent.
+               </p>
+
+               <p>
+                  The question tool separately emits terminal BEL when it opens.
+                  Kitty may then prefix an <em>unfocused</em> tab with its configured
+                  <code>bell_on_tab</code> symbol. That is Kitty's attention marker,
+                  not corruption of the title or the Pi <code>❓</code> state.
                </p>
 
                <h3 id="logging">Log hook events while tuning</h3>
