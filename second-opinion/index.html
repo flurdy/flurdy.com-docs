@@ -5,7 +5,7 @@
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
    <title>A second opinion. Or eight.</title>
    <meta name="description"
-      content="How to get AI coding agents to review each other's work: one independent peer, or a configured panel of Claude, Codex, Gemini and OpenRouter models, with quorum and consensus." />
+      content="How to get AI coding agents to review each other's work: one independent peer, or a configured panel of Claude, Codex, Gemini and OpenRouter models, with quorum, consensus and spend controls." />
    <meta name="keywords"
       content="second opinion,ai review,claude code,codex,gemini,pi.dev,openrouter,quorum,consensus,agent skills" />
    <link rel="shortcut icon" href="/favicon.ico" />
@@ -43,8 +43,8 @@
             <p class="eyebrow">AI workflow</p>
             <h1>A second opinion. Or eight.</h1>
             <p class="subtitle">
-               How I get my AI agents to challenge each other, from an occasional
-               peer review to a full panel of opinions.
+               Getting AI coding agents to challenge each other, from one
+               independent peer to a panel of reviewers.
             </p>
          </header>
 
@@ -69,13 +69,13 @@
                   <li><a href="#approach">How it works</a></li>
                   <li><a href="#requirements">Requirements</a></li>
                   <li><a href="#install">Install the skill</a></li>
+                  <li><a href="#invoke">Invoke it</a></li>
                   <li><a href="#peer">Ask one peer</a></li>
                   <li><a href="#unprompted">Let the agent ask</a></li>
                   <li><a href="#panels">Configure panels</a></li>
                   <li><a href="#quorum">Quorum or consensus</a></li>
-                  <li><a href="#sampling">An occasional odd voice</a></li>
-                  <li><a href="#checking">Check the reviewers</a></li>
-                  <li><a href="#cost">Cost and privacy</a></li>
+                  <li><a href="#cost">Cost, consent and token budgets</a></li>
+                  <li><a href="#privacy">Privacy and provider restrictions</a></li>
                   <li><a href="#references">References</a></li>
                </ul>
             </nav>
@@ -85,8 +85,6 @@
             <section class="intro">
                <p>
                   I asked for a second opinion on a blog post. I got eight.
-                  My premium panel asks all eight reviewers, but only needs four
-                  of them to reply.
                </p>
                <p>
                   Most of my work now goes through AI agents such as
@@ -94,13 +92,13 @@
                   <a href="https://developers.openai.com/codex/">Codex</a> and
                   <a href="https://pi.dev/">Pi</a>. They are confident, and often
                   right. When they are wrong they are just as confident. A model
-                  reviewing its own work shares its own blind spots, so I ask a
-                  model from a different vendor instead.
+                  reviewing its own work misses the same mistakes, so I ask a model
+                  from a different vendor instead.
                </p>
                <p>
-                  This howto shows the <code>second-opinion</code> skill I use for
-                  that: one independent peer for everyday checks, and named panels
-                  of several providers when a decision deserves more voices.
+                  This howto covers the <code>second-opinion</code> skill I use for
+                  that: one independent peer for everyday checks, or a panel of
+                  several providers when I want broader feedback.
                </p>
             </section>
 
@@ -108,9 +106,11 @@
                <h2>The result</h2>
 
                <p>
-                  A premium quorum review of a blog post draft. All eight reviewers
-                  answered, from five providers. The agent that asked then checked
-                  each claim against the repository. Abridged and anonymised:
+                  Here is an abridged panel review of a blog post draft. All eight
+                  reviewers in my <code>premium</code> profile answered, across five
+                  providers. Quorum mode does not merge opinions; the agent that
+                  asked tallied the findings and checked each claim against the
+                  repository.
                </p>
 
                <table>
@@ -122,11 +122,6 @@
                      </tr>
                   </thead>
                   <tbody>
-                     <tr>
-                        <td>One phrase could point readers to a former client</td>
-                        <td>8 of 8</td>
-                        <td>Valid. Only the author can decide.</td>
-                     </tr>
                      <tr>
                         <td>The main subject turns up too late</td>
                         <td>7 of 8</td>
@@ -150,49 +145,65 @@
                      <tr>
                         <td>Linked older posts do not support the claims</td>
                         <td>2 of 8</td>
-                        <td>Wrong. Those reviewers could not read the repository.</td>
+                        <td>Wrong. Those hosted reviewers could not read the repository.</td>
                      </tr>
                      <tr>
                         <td>The post date is in the future</td>
                         <td>2 of 8</td>
-                        <td>Wrong.</td>
+                        <td>Wrong. A training-cutoff mistake.</td>
                      </tr>
                   </tbody>
                </table>
 
                <p>
-                  The most useful finding was unanimous. Two of the others were
-                  confidently wrong. Fixing the "typos" would have broken the links.
-                  And one reviewer noticed that I introduce every older post the same
-                  grumpy way. Fair. That is also my style.
+                  Half the findings were useful. Three of the others were
+                  wrong or would have broken working links. One reviewer also noticed
+                  that I introduce every older post the same grumpy way. Fair. That
+                  is also my style.
                </p>
+
+               <p>
+                  The same thing happened when I ran two panels against a draft of
+                  this very page: ten of sixteen reviewers complained that
+                  "December 2026" was in the future.
+               </p>
+
+               <p>Treat the returned opinions as claims to verify, not votes:</p>
+               <ol>
+                  <li>Check each claim against the code, diff, tests or text.</li>
+                  <li>Keep a well-evidenced concern even when only one reviewer raised it.</li>
+                  <li>Drop repeated guesses. Agreement without evidence proves nothing.</li>
+                  <li>Leave real disagreement as a decision for you, rather than a majority vote.</li>
+               </ol>
             </section>
 
             <section id="approach">
                <h2>How it works</h2>
 
                <ol>
-                  <li>You, or your agent, invoke the skill with a mode and a question.</li>
+                  <li>You, or your agent, ask for a second opinion.</li>
                   <li>
-                     The skill picks a reviewer: one <em>peer</em> from a different
-                     vendor, or every enabled route in a named <em>panel</em>.
+                     The skill picks one <em>peer</em> from a different vendor, or
+                     the eligible routes in a named <em>panel</em>.
                   </li>
                   <li>
                      Local reviewers run their own CLI read-only in the current
-                     repository. Hosted OpenRouter reviewers only receive the
-                     sanitised prompt.
+                     repository. Hosted OpenRouter reviewers have no tools and only
+                     receive the prompt text.
                   </li>
                   <li>
-                     The answers come back as separate opinions, with each route's
-                     status, model and any failures.
+                     The answers come back separately with each route's status,
+                     effective model and any errors or timeouts.
                   </li>
                   <li>
-                     The agent that asked checks each claim against the code or text
-                     before anything changes.
+                     The main agent checks the claims before anything is edited.
                   </li>
                </ol>
 
-               <p>The skill has four modes:</p>
+               <p>
+                  The skill has four review modes, plus an offline
+                  <code>check-config</code> utility:
+               </p>
 
                <table>
                   <thead>
@@ -206,13 +217,15 @@
                      <tr><td><code>review-pr</code></td><td>An open pull request, pinned to its head commit</td></tr>
                      <tr><td><code>validate-plan</code></td><td>Gaps, risks and simpler alternatives in a plan</td></tr>
                      <tr><td><code>triage-bug</code></td><td>Root-cause hypotheses and how to falsify them</td></tr>
+                     <tr><td><code>check-config</code></td><td>Validate panel profiles offline without running any model</td></tr>
                   </tbody>
                </table>
 
                <div class="note">
-                  <strong>Reviewers advise. They never edit.</strong>
-                  Every route is read-only. Fixing, tracking or ignoring a finding
-                  stays with you and your main agent.
+                  <strong>Reviewers only read and advise.</strong>
+                  Local routes run with read-only tools or sandboxing; OpenRouter
+                  routes receive no tools at all. Any edits stay with your main
+                  agent.
                </div>
             </section>
 
@@ -221,16 +234,24 @@
 
                <ul>
                   <li>
-                     At least one authenticated agent CLI:
-                     <code>claude</code>, <code>codex</code> or <code>gemini</code>.
-                     Two from different vendors make peer review useful;
+                     At least two authenticated agent CLIs from different vendors —
+                     <code>claude</code>, <code>codex</code> or <code>gemini</code> —
+                     for local peer review. Built-in <code>focused</code> panels
+                     need both <code>claude</code> and <code>codex</code>;
                   </li>
                   <li>a client that loads skills: Claude Code, Pi or Codex;</li>
-                  <li>Python 3.10+ and <a href="https://jqlang.github.io/jq/">jq</a>;</li>
-                  <li><code>gh</code> for pull request reviews; and</li>
+                  <li><code>git</code>, <code>make</code>, Python 3.10+ and <a href="https://jqlang.github.io/jq/">jq</a>;</li>
                   <li>
-                     optionally an <a href="https://openrouter.ai/">OpenRouter</a>
-                     key and <code>curl</code>, for hosted reviewers in a panel.
+                     authenticated <a href="https://cli.github.com/"><code>gh</code></a>
+                     (<code>gh auth login</code>) and the sibling
+                     <code>review-pr</code> skill for pull request reviews; and
+                  </li>
+                  <li>
+                     optionally <code>curl</code> and an
+                     <a href="https://openrouter.ai/">OpenRouter</a> API key, set in
+                     <code>OPENROUTER_API_KEY</code> (or loaded from your keyring via
+                     <code>secret-api-key</code> with
+                     <code>SECRET_API_KEY_PROJECT</code>), for hosted reviewers.
                   </li>
                </ul>
             </section>
@@ -239,53 +260,97 @@
                <h2>Install the skill</h2>
 
                <p>
-                  The skill is part of my public
+                  <code>second-opinion</code> lives in my public
                   <a href="https://github.com/flurdy/agent-skills">agent-skills</a>
-                  collection. Its installer links each skill into
-                  <code>~/.agents/skills/</code>, plus aliases for Claude Code and
-                  Pi, without replacing anything you already have there.
+                  repository. Running <code>make apply</code> links the whole
+                  collection into <code>~/.agents/skills/</code>, along with aliases
+                  for Claude Code and Pi. It manages its own symlinks and leaves
+                  unrelated skills alone.
                </p>
 
                <pre><code class="language-bash">git clone https://github.com/flurdy/agent-skills.git
 cd agent-skills
-make dry-run   # preview the symlinks
-make apply     # install skills, agents and prompts
+make dry-run   # preview the managed symlinks
+make apply     # install skills, agents and prompt templates
 make doctor    # check for broken links</code></pre>
 
-               <p>Then invoke it from your client:</p>
+               <p>
+                  After installing, run <code>/reload</code> in Pi or start a new
+                  session in Claude Code so the client picks up the new skill and
+                  prompts.
+               </p>
+            </section>
+
+            <section id="invoke">
+               <h2>Invoke it</h2>
+
+               <p>
+                  In daily work I rarely type the slash command and flags. I just
+                  ask in plain English in the middle of a conversation:
+               </p>
+
+               <pre><code>please get a second opinion on this
+please review this draft with a focused quorum
+please review with a premium quorum second opinion
+run a flash quorum on this migration plan
+get a consensus second opinion on the design</code></pre>
+
+               <p>
+                  The agent loads the skill and maps those phrases to the matching
+                  options: a plain "second opinion" uses one independent
+                  <code>peer</code>; "focused quorum", "flash quorum" and bare
+                  "quorum" map to the <code>focused</code>, <code>flash</code> and
+                  <code>premium</code> panels respectively.
+               </p>
+
+               <p>
+                  When you do want the explicit command, the syntax depends on your
+                  client:
+               </p>
 
                <table>
                   <thead>
                      <tr>
                         <th>Client</th>
-                        <th>Invocation</th>
+                        <th>Explicit invocation</th>
                      </tr>
                   </thead>
                   <tbody>
                      <tr><td>Claude Code</td><td><code>/second-opinion ask "&hellip;"</code></td></tr>
                      <tr><td>Pi</td><td><code>/skill:second-opinion ask "&hellip;"</code></td></tr>
-                     <tr><td>Codex</td><td>Ask for the <code>second-opinion</code> skill by name</td></tr>
+                     <tr><td>Codex</td><td><code>Use the second-opinion skill to ask "&hellip;"</code></td></tr>
                   </tbody>
                </table>
 
                <p>
-                  The collection also installs shortcut prompts for Claude Code and
-                  Pi, such as <code>/ask-peer</code>, <code>/ask-quorum</code> and
-                  <code>/ask-flash</code>.
+                  The examples below use the shorter <code>/second-opinion</code>
+                  form; prefix with <code>/skill:</code> in Pi. The installer also
+                  adds shortcut prompt templates for Claude Code and Pi, such as
+                  <code>/ask-peer</code>, <code>/ask-claude</code>,
+                  <code>/ask-quorum</code> and <code>/ask-flash</code>.
                </p>
             </section>
 
             <section id="peer">
                <h2>Ask one peer</h2>
 
+               <div class="warning">
+                  <strong>Local reviewers read your repository.</strong>
+                  Before running your first review, make sure the current directory
+                  is safe to share with the reviewer's provider. See
+                  <a href="#privacy">Privacy and provider restrictions</a> below.
+               </div>
+
                <p>
-                  Without <code>--agent</code> the skill asks one <em>peer</em>,
-                  chosen to differ from the model you are talking to:
+                  Without <code>--agent</code> — or with <code>--agent peer</code>,
+                  which means the same thing — the skill picks one reviewer from a
+                  different vendor than the session you are in:
                </p>
 
                <ul>
-                  <li>in a Claude session it asks Codex first, then Gemini;</li>
-                  <li>in a GPT or Codex session it asks Claude first, then Gemini.</li>
+                  <li>in a Claude session it tries Codex first, then Gemini;</li>
+                  <li>in a GPT or Codex session it tries Claude first, then Gemini;</li>
+                  <li>in any other session it picks the best available Claude or Codex CLI.</li>
                </ul>
 
                <pre><code>/second-opinion ask "What edge cases does this migration miss?"
@@ -293,15 +358,26 @@ make doctor    # check for broken links</code></pre>
 /second-opinion triage-bug "Checkout sometimes returns 500 after a retry"
 /second-opinion review-pr 123</code></pre>
 
-               <p>Pick a specific reviewer, model or effort when you need to:</p>
+               <p>
+                  For <code>review-pr</code>, local reviewers only run if you invoke
+                  the skill from the repository root on a clean checkout of that PR's
+                  exact head commit. Otherwise the local route is reported
+                  unavailable rather than silently reviewing the wrong files.
+               </p>
+
+               <p>
+                  You can pick a specific CLI, model, effort or timeout (in minutes,
+                  default 10, maximum 30). <code>--effort</code> is accepted for
+                  direct Claude routes only:
+               </p>
 
                <pre><code>/second-opinion ask "..." --agent codex
-/second-opinion ask "..." --agent claude --effort xhigh
+/second-opinion ask "..." --agent claude --model opus --effort xhigh
 /second-opinion ask "..." --agent gemini --timeout 20</code></pre>
 
                <p>
-                  One peer is the right answer most of the time. It is quick, and
-                  usually costs nothing extra on a subscription login.
+                  One peer is enough most of the time. It is fast and runs on your
+                  CLI subscription login rather than separate API credits.
                </p>
             </section>
 
@@ -309,14 +385,15 @@ make doctor    # check for broken links</code></pre>
                <h2>Let the agent ask</h2>
 
                <p>
-                  The nicest part is when I did not ask at all. Halfway through
-                  reading a reply I notice the agent has already checked its
-                  recommendation with a colleague, and changed its mind on one point.
+                  Often I am halfway through reading a reply when I see the agent
+                  already paused, checked its recommendation with a colleague from
+                  another vendor, and adjusted its answer.
                </p>
 
                <p>
-                  That comes from a short rule in my shared agent instructions,
-                  <code>AGENTS.md</code> or <code>CLAUDE.md</code>:
+                  That comes from two short blocks in my shared user instructions
+                  (<code>AGENTS.md</code> or <code>CLAUDE.md</code>). First, when the
+                  agent should consult a peer on its own:
                </p>
 
                <pre><code>## Independent consultation
@@ -329,8 +406,30 @@ make doctor    # check for broken links</code></pre>
   vendor than the current model.
 - State why you consulted, and check its claims against the repository.</code></pre>
 
+               <p>
+                  Second, if you want subscription peer calls to run without stopping
+                  to ask about billing each time, declare which CLI subscription
+                  models you accept in those same user instructions:
+               </p>
+
+               <pre><code class="language-yaml">review-subscription-policy:
+  claude:
+    login: claude.ai
+    models: [opus, fable]
+  codex:
+    login: ChatGPT
+    models: [gpt-6.2-sol, gpt-6.3-astra]</code></pre>
+
+               <p>
+                  Before invoking a declared route, the skill checks that the CLI is
+                  logged in with that subscription and that no API-key override is
+                  set. Without this block, every peer call pauses to confirm billing.
+                  It is a standing preference for normal subscription usage, not a
+                  guarantee of zero extra cost.
+               </p>
+
                <div class="note">
-                  <strong>Keep the bar high.</strong>
+                  <strong>Keep the consultation bar high.</strong>
                   Without "consequential" and "material uncertainty" the agent
                   will ask for a second opinion on renaming a variable.
                </div>
@@ -340,9 +439,36 @@ make doctor    # check for broken links</code></pre>
                <h2>Configure panels</h2>
 
                <p>
-                  A panel is a named profile of <em>routes</em>. A route is either a
-                  local CLI with an optional model and effort, or a hosted OpenRouter
-                  model. These are mine:
+                  A panel is a named profile of <em>routes</em>: local CLIs, hosted
+                  OpenRouter models, or a mix of both. Only one panel is built in:
+                  <code>focused</code> (local Claude and Codex, quorum 2). You can
+                  run it straight away with no config file:
+               </p>
+
+               <pre><code>/second-opinion check-config --panel focused
+/second-opinion ask "Review this diff for regressions." --agent quorum --panel focused</code></pre>
+
+               <p>
+                  Any other panel lives in
+                  <code>~/.agents/second-opinion/config.json</code>, which holds
+                  route identities, thresholds and limits, and no credentials.
+                  Unqualified <code>--agent quorum</code> defaults to a configured
+                  <code>premium</code> panel, and unqualified
+                  <code>--agent consensus</code> defaults to <code>extreme</code>;
+                  if those profiles are missing or disabled, the run stops rather
+                  than falling back to <code>focused</code>.
+               </p>
+
+               <h3>My profiles</h3>
+
+               <p>
+                  Model line-ups go stale quickly, so these names will need updating
+                  as providers ship replacements. For hosted routes I lean on
+                  OpenRouter's <code>-latest</code> aliases (such as
+                  <code>~google/gemini-flash-latest</code>) to cut down on manual
+                  config edits, and I run the sibling
+                  <a href="https://github.com/flurdy/agent-skills/tree/main/skills/model-update-check"><code>model-update-check</code></a>
+                  skill now and then to spot stale pins.
                </p>
 
                <table>
@@ -356,74 +482,87 @@ make doctor    # check for broken links</code></pre>
                   </thead>
                   <tbody>
                      <tr>
-                        <td><code>focused</code></td>
+                        <td><code>focused</code> (built-in)</td>
                         <td>Claude and Codex, local</td>
-                        <td>2</td>
-                        <td>Everyday checks where both need to read the code</td>
+                        <td>2 of 2</td>
+                        <td>Everyday code reviews where both need to read the repo</td>
                      </tr>
                      <tr>
                         <td><code>flash</code></td>
-                        <td>Cheap, fast Gemini, DeepSeek and GLM flash models</td>
-                        <td>2</td>
-                        <td>A quick sanity check for a few pennies</td>
+                        <td>Fast Gemini, DeepSeek and GLM <code>-latest</code> flash routes</td>
+                        <td>2 of 3</td>
+                        <td>Quick hosted sanity check</td>
                      </tr>
                      <tr>
                         <td><code>premium</code></td>
-                        <td>Claude Fable and Opus, Codex Sol and Astra locally; Kimi, Gemini Neon and Carbon, and GLM hosted</td>
+                        <td>Claude Fable and Opus, Codex Sol and Astra locally; Kimi, Gemini Neon, Gemini Carbon and GLM hosted</td>
                         <td>4 of 8</td>
-                        <td>Plans, posts and anything I care about</td>
+                        <td>Plans, articles and anything I care about</td>
                      </tr>
                      <tr>
                         <td><code>extreme</code></td>
                         <td>Eight hosted models: Qwen, two Gemini, Grok, DeepSeek, Kimi, GLM and Mistral</td>
                         <td>3 of 8</td>
-                        <td>Hearing something genuinely different</td>
+                        <td>A wider spread of providers and viewpoints</td>
                      </tr>
                   </tbody>
                </table>
 
+               <h3>A starter config</h3>
+
                <p>
-                  Only <code>focused</code> is built in. The rest live in
-                  <code>~/.agents/second-opinion/config.json</code>, which holds
-                  route identities and thresholds but no credentials. A small
-                  example with one local panel and one hosted panel:
+                  Save your own panels to
+                  <code>~/.agents/second-opinion/config.json</code>. You do not need
+                  to repeat <code>focused</code> unless you want to override it.
+                  Here is a <code>flash</code> profile that uses three OpenRouter
+                  <code>-latest</code> routes, with one route left on
+                  <code>ask</code> and one pre-approved with <code>allow</code>:
                </p>
 
                <pre><code class="language-json">{
   "version": 1,
   "modelPolicies": {
-    "openrouter/google/&lt;model-id&gt;": { "metered": true, "consent": "allow" }
+    "openrouter/~google/gemini-flash-latest": {
+      "metered": true,
+      "consent": "allow"
+    },
+    "openrouter/~deepseek/deepseek-flash-latest": {
+      "metered": true,
+      "consent": "ask"
+    }
   },
   "profiles": {
-    "focused": {
-      "quorum": 2,
-      "consensusQuorum": 2,
-      "routes": [
-        { "id": "claude", "kind": "local", "agent": "claude", "role": "independent review" },
-        { "id": "codex", "kind": "local", "agent": "codex", "role": "independent review" }
-      ],
-      "limits": {
-        "maxParallel": 2,
-        "maxPromptBytes": 65536,
-        "maxOutputTokensPerModel": 2000,
-        "defaultTimeoutSeconds": 600
-      }
-    },
     "flash": {
       "quorum": 2,
       "consensusQuorum": 2,
       "routes": [
-        { "id": "gemini-flash", "kind": "openrouter", "vendor": "Google",
-          "model": "openrouter/google/&lt;model-id&gt;", "role": "fast check" },
-        { "id": "deepseek-flash", "kind": "openrouter", "vendor": "DeepSeek",
-          "model": "openrouter/deepseek/&lt;model-id&gt;", "role": "fast check" },
-        { "id": "glm-flash", "kind": "openrouter", "vendor": "Z.ai",
-          "model": "openrouter/z-ai/&lt;model-id&gt;", "role": "fast check" }
+        {
+          "id": "gemini-flash",
+          "kind": "openrouter",
+          "vendor": "Google",
+          "model": "openrouter/~google/gemini-flash-latest",
+          "effort": "high",
+          "role": "fast check"
+        },
+        {
+          "id": "deepseek-flash",
+          "kind": "openrouter",
+          "vendor": "DeepSeek",
+          "model": "openrouter/~deepseek/deepseek-flash-latest",
+          "role": "fast check"
+        },
+        {
+          "id": "glm-flash",
+          "kind": "openrouter",
+          "vendor": "Z.ai",
+          "model": "openrouter/~z-ai/glm-flash-latest",
+          "role": "fast check"
+        }
       ],
       "limits": {
         "maxParallel": 3,
         "maxPromptBytes": 65536,
-        "maxOutputTokensPerModel": 4000,
+        "maxOutputTokensPerModel": 32000,
         "defaultTimeoutSeconds": 300
       }
     }
@@ -431,136 +570,244 @@ make doctor    # check for broken links</code></pre>
 }</code></pre>
 
                <p>
-                  Replace each <code>&lt;model-id&gt;</code> with a current exact
-                  OpenRouter model. A local route can also pin
-                  <code>"model"</code> and <code>"effort"</code>, which is how one
-                  panel asks two different Claude models.
+                  Local routes can also pin <code>"model"</code> and
+                  <code>"effort"</code>, which is how one panel can ask two different
+                  Claude or Codex models. Replace any <code>-latest</code> alias with
+                  exact OpenRouter model IDs from
+                  <a href="https://openrouter.ai/models">openrouter.ai/models</a> if
+                  you prefer fixed versions.
                </p>
 
-               <p>Check the configuration offline. It runs no model and spends nothing:</p>
+               <p>
+                  Validate the file offline before running anything. It checks the
+                  schema, thresholds and local prerequisites without making network
+                  calls, though it cannot verify login state or that a remote model
+                  ID still exists:
+               </p>
 
                <pre><code>/second-opinion check-config
 /second-opinion check-config --panel flash</code></pre>
 
-               <p>Then ask a panel:</p>
+               <p>Then run your configured panel:</p>
 
-               <pre><code>/second-opinion ask "..." --agent quorum --panel focused
-/second-opinion ask "..." --agent quorum              # premium by default
-/second-opinion validate-plan "..." --agent consensus --panel extreme</code></pre>
+               <pre><code>/second-opinion ask "Spot gaps in this rollout plan..." --agent quorum --panel flash</code></pre>
+
+               <h3>Sampling one odd voice</h3>
 
                <p>
-                  In plain language, "focused quorum", "flash quorum" and just
-                  "quorum" (premium) select the same panels.
+                  Sometimes you want one random reviewer from a large panel rather
+                  than the whole set. <code>--sample N</code> picks <code>N</code>
+                  eligible routes, preferring different providers and skipping the
+                  current session's vendor. Quorum defaults to the sample size, and
+                  reusing the reported seed repeats the same choice while the
+                  eligible pool is unchanged:
                </p>
+
+               <pre><code>/second-opinion ask "..." --agent quorum --panel flash --sample 1
+/second-opinion ask "..." --agent quorum --panel flash --sample 2 --sample-seed s1</code></pre>
             </section>
 
             <section id="quorum">
                <h2>Quorum or consensus</h2>
 
                <p>
-                  Both run every enabled route in the panel exactly once. They differ
-                  in what they promise afterwards:
+                  Without <code>--sample</code>, both modes run each eligible route
+                  in the panel at most once (disabled, policy-denied or declined
+                  routes are skipped, and only complete replies count). They differ
+                  in what happens with the answers:
                </p>
 
                <dl>
                   <dt>Quorum</dt>
                   <dd>
-                     Did enough reviewers reply? Coverage only. Two models from the
-                     same vendor count as two replies. You get the separate opinions.
+                     Coverage only: did at least <code>quorum</code> routes return a
+                     complete answer? Two models from the same vendor count as two
+                     replies. You get the separate opinions.
                   </dd>
                   <dt>Consensus</dt>
                   <dd>
-                     Quorum, plus replies from at least <code>consensusQuorum</code>
-                     different providers. Only then are the claims compared: where
-                     they agree, disagree, or repeat the same assumption.
+                     Route quorum, plus replies from at least
+                     <code>consensusQuorum</code> distinct providers. Only then are
+                     the claims compared: evidence-backed agreements, disagreements,
+                     repeated assumptions, same-provider corroboration and missing
+                     routes.
                   </dd>
                </dl>
 
                <p>
-                  Try it with the built-in panel: keep <code>--panel focused</code>
-                  and swap <code>--agent quorum</code> for
-                  <code>--agent consensus</code>. Same two reviewers, a stricter
-                  reading.
+                  On <code>focused</code> both thresholds are 2, so swapping
+                  <code>--agent quorum</code> for <code>--agent consensus</code> runs
+                  the same two reviewers with the same threshold, then adds the claim
+                  comparison. On a mixed panel like <code>premium</code>, four
+                  replies from Claude and Codex alone meet route quorum (4) but not
+                  provider consensus (4 distinct providers).
                </p>
 
                <div class="warning">
-                  <strong>Agreement is not correctness.</strong>
-                  Seven reviewers agreeing on a wrong assumption is still wrong.
-                  A single well-evidenced concern can matter more than a majority.
+                  <strong>A majority can still be wrong.</strong>
+                  Ten reviewers agreeing on a bad assumption proves nothing on its
+                  own. Verify claims against the repository before acting.
                </div>
-            </section>
-
-            <section id="sampling">
-               <h2>An occasional odd voice</h2>
-
-               <p>
-                  Sometimes one random reviewer is enough, just not always the same
-                  one. <code>--sample</code> picks that many routes from a panel,
-                  preferring different providers and skipping the current one:
-               </p>
-
-               <pre><code>/second-opinion ask "..." --agent quorum --panel premium --sample 1
-/second-opinion ask "..." --agent quorum --panel extreme --sample 3 --sample-seed s1</code></pre>
-
-               <p>The reported seed repeats the same choice later.</p>
-            </section>
-
-            <section id="checking">
-               <h2>Check the reviewers</h2>
-
-               <p>
-                  Eight opinions are not eight votes. They are eight lists of claims,
-                  and some will be wrong. Look again at <a href="#result">the
-                  result</a>: the reviewers that called the date wrong and the links
-                  unsupported could not see the repository. They guessed.
-               </p>
-
-               <ol>
-                  <li>Check each finding against the code, diff, tests or text.</li>
-                  <li>Keep well-evidenced concerns, even when only one reviewer raised them.</li>
-                  <li>Drop repeated guesses. Repetition is not evidence.</li>
-                  <li>Leave real disagreement as an open question for you, not a majority vote.</li>
-                  <li>Only then fix, defer or track what survives.</li>
-               </ol>
-
-               <p>
-                  Let your main agent do the first pass, then read its verdicts. The
-                  decision stays yours.
-               </p>
             </section>
 
             <section id="cost">
-               <h2>Cost and privacy</h2>
+               <h2>Cost, consent and token budgets</h2>
+
+               <p>
+                  Hosted OpenRouter routes spend credits. Three settings keep that
+                  predictable without breaking replies.
+               </p>
+
+               <h3>Consent: <code>ask</code> and <code>allow</code></h3>
+
+               <p>
+                  Every OpenRouter route defaults to <code>ask</code>: before sending
+                  requests, the skill lists the exact models, request count, token
+                  caps and timeout, and asks whether to run them. Declining keeps any
+                  local CLI results and makes no network call.
+               </p>
+
+               <p>
+                  To skip that prompt for a model you use often, add its exact
+                  canonical model ID under <code>modelPolicies</code> with
+                  <code>"metered": true</code> and <code>"consent": "allow"</code>.
+                  In the starter config above:
+               </p>
 
                <ul>
                   <li>
-                     <strong>Local reviewers</strong> can read files in the current
-                     repository and send them to their provider. Only use them where
-                     that is acceptable.
+                     <code>openrouter/~google/gemini-flash-latest</code> is set to
+                     <code>allow</code>, so it needs no prompt;
                   </li>
                   <li>
-                     <strong>OpenRouter reviewers</strong> see only the prompt, have
-                     no tools, and cost credits. Give them a sanitised extract, not a
-                     file name they cannot open.
+                     <code>openrouter/~deepseek/deepseek-flash-latest</code> is
+                     explicitly set to <code>ask</code>; and
                   </li>
                   <li>
-                     <strong>Spending</strong> on hosted models asks for approval
-                     each time, unless an exact model has
-                     <code>"consent": "allow"</code> in your config. Nothing is
-                     inferred from the panel or provider.
-                  </li>
-                  <li>
-                     <strong>Failures</strong> are reported, never silently retried
-                     or replaced with another model.
+                     <code>openrouter/~z-ai/glm-flash-latest</code> has no entry,
+                     which also means <code>ask</code>.
                   </li>
                </ul>
 
-               <div class="warning">
-                  <strong>Never ask a panel to review secrets.</strong>
-                  The skill strips obvious credentials, but private keys,
-                  <code>.env</code> files and personal data should not be in the
-                  question in the first place.
-               </div>
+               <p>
+                  If any selected OpenRouter route in a run is <code>ask</code>, the
+                  skill prompts for the unapproved routes before sending. Setting
+                  <code>allow</code> applies only to that exact model string, never
+                  to a whole provider or panel. Start with <code>ask</code> (or omit
+                  <code>modelPolicies</code> altogether) until you know what a panel
+                  costs you.
+               </p>
+
+               <h3>Give reasoning models a real token budget</h3>
+
+               <p>
+                  For OpenRouter routes, <code>maxOutputTokensPerModel</code> covers
+                  <strong>both</strong> hidden reasoning tokens and the visible
+                  answer. The built-in default of 2,000 tokens is too tight for
+                  modern reasoning models: a reviewer can burn all 2,000 tokens
+                  thinking, hit finish reason <code>length</code>, and return no
+                  usable answer. The skill classifies those as
+                  <code>incomplete</code> and does not count them towards quorum, so
+                  you pay for the tokens without getting a review.
+               </p>
+
+               <p>
+                  Set a generous profile ceiling — 32,000 or 64,000 tokens works well
+                  for reasoning panels, up to the skill's 128,000 ceiling — and use
+                  an optional per-route <code>"maxOutputTokens"</code> if you want to
+                  cap one chatty model lower. You can also set per-route
+                  <code>"effort"</code> (sent as <code>reasoning.effort</code>) to
+                  trade reasoning depth against speed and cost.
+               </p>
+
+               <h3>Tracking what you actually spent</h3>
+
+               <p>
+                  Pricing varies by model and changes over time, so I avoid quoting
+                  fixed figures. Instead, when I am working in Pi, I check actual
+                  recorded usage with the sibling
+                  <a href="https://github.com/flurdy/agent-skills/tree/main/skills/pi-spend"><code>pi-spend</code></a>
+                  skill from the same collection:
+               </p>
+
+               <pre><code>/skill:pi-spend --metered-only
+/skill:pi-spend --period today</code></pre>
+
+               <p>
+                  <code>pi-spend</code> reads Pi's local session telemetry and breaks
+                  estimated costs down by provider and model across today, this week,
+                  this month and all history, keeping metered API credits separate
+                  from flat-rate subscription usage. Each OpenRouter panel run also
+                  reports per-route token usage and cost in its response metadata,
+                  and your OpenRouter dashboard remains the billing source of truth.
+               </p>
+            </section>
+
+            <section id="privacy">
+               <h2>Privacy and provider restrictions</h2>
+
+               <ul>
+                  <li>
+                     <strong>Local reviewers</strong> run in your working directory
+                     and can read repository files, sending what they read to their
+                     provider. Only use them where that is allowed.
+                  </li>
+                  <li>
+                     <strong>OpenRouter reviewers</strong> receive only the prompt
+                     text, with no tools and no file access. Paste the relevant
+                     sanitised extract into your question instead of naming a file
+                     they cannot open.
+                  </li>
+                  <li>
+                     <strong>Sanitising prompts:</strong> the skill instructs the
+                     calling agent to remove secrets before sending — no script does
+                     this automatically. Do not put credentials, private keys,
+                     <code>.env</code> files or sensitive client data in a review
+                     prompt.
+                  </li>
+                  <li>
+                     <strong>Failures</strong> in a panel are reported, never
+                     silently retried or replaced with another model. (In direct
+                     <code>peer</code> mode, a missing CLI falls through the vendor
+                     preference list.)
+                  </li>
+               </ul>
+
+               <h3>Single-provider clients limit your panels</h3>
+
+               <p>
+                  Some clients only allow models from one provider. That cuts deeply
+                  into what a quorum is for: you can still ask two models from the
+                  same vendor, or run a fresh read-only session to challenge the
+                  first, but you lose provider diversity and cannot meet a
+                  multi-provider <code>consensusQuorum</code>.
+               </p>
+
+               <p>
+                  To keep disallowed agents or hosted models out of those
+                  directories, add a rule in
+                  <code>~/.agents/disabled-models.json</code>:
+               </p>
+
+               <pre><code class="language-json">{
+  "version": 1,
+  "rules": [
+    {
+      "id": "client-work",
+      "roots": ["/home/me/Code/client-project"],
+      "models": ["openrouter/~google/gemini-flash-latest"],
+      "agents": ["codex", "gemini"],
+      "reason": "Only Anthropic approved for this client"
+    }
+  ]
+}</code></pre>
+
+               <p>
+                  Inside that directory tree, denied routes are skipped and reported
+                  as <code>disabled-by-policy</code>. They still count against panel
+                  thresholds, so a single-provider client honestly shows reduced
+                  quorum coverage instead of pretending the panel is intact.
+               </p>
             </section>
 
             <section id="references">
@@ -574,6 +821,21 @@ make doctor    # check for broken links</code></pre>
                   <li>
                      <a href="https://github.com/flurdy/agent-skills/blob/main/skills/second-opinion/references/review-panels.md">
                         Panel configuration reference
+                     </a>
+                  </li>
+                  <li>
+                     <a href="https://github.com/flurdy/agent-skills/blob/main/skills/second-opinion/references/disabled-models.md">
+                        Disabled-model policy reference
+                     </a>
+                  </li>
+                  <li>
+                     <a href="https://github.com/flurdy/agent-skills/tree/main/skills/pi-spend">
+                        pi-spend skill
+                     </a>
+                  </li>
+                  <li>
+                     <a href="https://github.com/flurdy/agent-skills/tree/main/skills/model-update-check">
+                        model-update-check skill
                      </a>
                   </li>
                   <li>
