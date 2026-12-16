@@ -232,26 +232,39 @@
             <section id="requirements">
                <h2>Requirements</h2>
 
+               <p>
+                  You need a client that loads skills (Claude Code, Pi or Codex)
+                  and Python 3.10+. The install below uses <code>git</code> and
+                  <code>make</code>; panels also use <a href="https://jqlang.github.io/jq/">jq</a>.
+                  Which reviewer tools you need depends on what you run:
+               </p>
+
                <ul>
                   <li>
-                     At least two authenticated agent CLIs from different vendors —
-                     <code>claude</code>, <code>codex</code> or <code>gemini</code> —
-                     for local peer review. Built-in <code>focused</code> panels
-                     need both <code>claude</code> and <code>codex</code>;
-                  </li>
-                  <li>a client that loads skills: Claude Code, Pi or Codex;</li>
-                  <li><code>git</code>, <code>make</code>, Python 3.10+ and <a href="https://jqlang.github.io/jq/">jq</a>;</li>
-                  <li>
-                     authenticated <a href="https://cli.github.com/"><code>gh</code></a>
-                     (<code>gh auth login</code>) and the sibling
-                     <code>review-pr</code> skill for pull request reviews; and
+                     <strong>One peer:</strong> one authenticated reviewer CLI
+                     (<code>claude</code>, <code>codex</code> or <code>gemini</code>)
+                     from a different provider than your current model.
                   </li>
                   <li>
-                     optionally <code>curl</code> and an
-                     <a href="https://openrouter.ai/">OpenRouter</a> API key, set in
-                     <code>OPENROUTER_API_KEY</code> (or loaded from your keyring via
-                     <code>secret-api-key</code> with
-                     <code>SECRET_API_KEY_PROJECT</code>), for hosted reviewers.
+                     <strong>Built-in <code>focused</code> panel:</strong> both
+                     Claude and Codex must reply to meet its quorum of two. Missing
+                     CLIs do not block other panels.
+                  </li>
+                  <li>
+                     <strong>Hosted panels:</strong> no local reviewer CLIs. You
+                     need <code>curl</code>, an OpenRouter API key and
+                     <a href="#cost">credits for paid models</a>.
+                  </li>
+                  <li>
+                     <strong>Mixed panels:</strong> install the CLIs for the local
+                     routes you want to use and set up OpenRouter for hosted routes.
+                     Enough available routes must complete to meet quorum.
+                  </li>
+                  <li>
+                     <strong>Pull request reviews:</strong> authenticated
+                     <a href="https://cli.github.com/"><code>gh</code></a>
+                     (<code>gh auth login</code>) and the snapshot collector from
+                     the sibling <code>review-pr</code> skill.
                   </li>
                </ul>
             </section>
@@ -376,8 +389,9 @@ get a consensus second opinion on the design</code></pre>
 /second-opinion ask "..." --agent gemini --timeout 20</code></pre>
 
                <p>
-                  One peer is enough most of the time. It is fast and runs on your
-                  CLI subscription login rather than separate API credits.
+                  One peer is enough most of the time. I prefer a CLI logged in
+                  through my existing subscription; API-key routes have their own
+                  costs and approval requirements.
                </p>
             </section>
 
@@ -489,8 +503,8 @@ get a consensus second opinion on the design</code></pre>
                      </tr>
                      <tr>
                         <td><code>flash</code></td>
-                        <td>Fast Gemini, DeepSeek and GLM <code>-latest</code> flash routes</td>
-                        <td>2 of 3</td>
+                        <td>Gemini Hydrogen and Gemini Flash aliases, DeepSeek Flash and GLM Flash</td>
+                        <td>2 of 4</td>
                         <td>Quick hosted sanity check</td>
                      </tr>
                      <tr>
@@ -514,9 +528,10 @@ get a consensus second opinion on the design</code></pre>
                   Save your own panels to
                   <code>~/.agents/second-opinion/config.json</code>. You do not need
                   to repeat <code>focused</code> unless you want to override it.
-                  Here is a <code>flash</code> profile that uses three OpenRouter
-                  <code>-latest</code> routes, with one route left on
-                  <code>ask</code> and one pre-approved with <code>allow</code>:
+                  This starter <code>flash</code> profile uses three OpenRouter
+                  <code>-latest</code> routes rather than my four. The example
+                  shows what happens when one route is on <code>ask</code>, one
+                  is pre-approved with <code>allow</code> and one has no policy.
                </p>
 
                <pre><code class="language-json">{
@@ -654,8 +669,15 @@ get a consensus second opinion on the design</code></pre>
                <h2>Cost, consent and token budgets</h2>
 
                <p>
-                  Hosted OpenRouter routes spend credits. Three settings keep that
-                  predictable without breaking replies.
+                  To run paid OpenRouter models, create an API key and top up your
+                  <a href="https://openrouter.ai/settings/credits">pay-as-you-go credits</a>.
+                  An API key does not fund requests. Set
+                  <code>OPENROUTER_API_KEY</code> in the agent's environment, not
+                  in the panel config. On Linux I use my optional
+                  <a href="https://github.com/flurdy/dotfiles/blob/master/bin/secret-api-key"><code>secret-api-key</code></a>
+                  wrapper around <code>secret-tool</code> instead, with
+                  <code>SECRET_API_KEY_PROJECT</code> set so the skill can look up
+                  the right keyring entry.
                </p>
 
                <h3>Consent: <code>ask</code> and <code>allow</code></h3>
@@ -737,9 +759,18 @@ get a consensus second opinion on the design</code></pre>
                   <code>pi-spend</code> reads Pi's local session telemetry and breaks
                   estimated costs down by provider and model across today, this week,
                   this month and all history, keeping metered API credits separate
-                  from flat-rate subscription usage. Each OpenRouter panel run also
-                  reports per-route token usage and cost in its response metadata,
-                  and your OpenRouter dashboard remains the billing source of truth.
+                  from flat-rate subscription usage. For panel calls made by the
+                  standalone runner, look at its per-route usage and cost when
+                  returned by OpenRouter, or check the OpenRouter dashboard.
+               </p>
+
+               <p>
+                  For remaining credits, I use the optional <code>OR</code> cell
+                  in my <a href="https://github.com/flurdy/ai-tools/tree/main/pi/statusline#openrouter-credit-source">Pi footer</a>
+                  or the <a href="https://github.com/flurdy/agent-skills/blob/main/prompts/quota.md"><code>/quota</code></a>
+                  prompt, which also shows Claude and Codex usage windows. The
+                  credit lookup needs a separate OpenRouter management key, not
+                  the API key the panel uses for inference.
                </p>
             </section>
 
@@ -776,37 +807,21 @@ get a consensus second opinion on the design</code></pre>
                <h3>Single-provider clients limit your panels</h3>
 
                <p>
-                  Some clients only allow models from one provider. That cuts deeply
-                  into what a quorum is for: you can still ask two models from the
-                  same vendor, or run a fresh read-only session to challenge the
-                  first, but you lose provider diversity and cannot meet a
-                  multi-provider <code>consensusQuorum</code>.
+                  On one client project I could only use Anthropic models. I ran
+                  all my work for that client in a separate Distrobox with its own
+                  smaller configuration, containing only Anthropic models. I could
+                  still get enough replies for a quorum, but I missed having a model
+                  from another provider challenge them. Several models from one
+                  provider cannot meet a multi-provider <code>consensusQuorum</code>.
                </p>
 
                <p>
-                  To keep disallowed agents or hosted models out of those
-                  directories, add a rule in
-                  <code>~/.agents/disabled-models.json</code>:
-               </p>
-
-               <pre><code class="language-json">{
-  "version": 1,
-  "rules": [
-    {
-      "id": "client-work",
-      "roots": ["/home/me/Code/client-project"],
-      "models": ["openrouter/~google/gemini-flash-latest"],
-      "agents": ["codex", "gemini"],
-      "reason": "Only Anthropic approved for this client"
-    }
-  ]
-}</code></pre>
-
-               <p>
-                  Inside that directory tree, denied routes are skipped and reported
-                  as <code>disabled-by-policy</code>. They still count against panel
-                  thresholds, so a single-provider client honestly shows reduced
-                  quorum coverage instead of pretending the panel is intact.
+                  If you share one configuration across projects, the skill can
+                  also skip explicitly denied models and CLI routes in selected
+                  directories using the
+                  <a href="https://github.com/flurdy/agent-skills/blob/main/skills/second-opinion/references/disabled-models.md"><code>disabled-models.json</code> policy</a>.
+                  That is a deny list for this skill, not a provider allowlist or
+                  a general security boundary.
                </p>
             </section>
 
