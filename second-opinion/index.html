@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>A second opinion. Or eight.</title>
+   <meta name="description"
+      content="How to get AI coding agents to review each other's work: one independent peer, or a configured panel of Claude, Codex, Gemini and OpenRouter models, with quorum and consensus." />
+   <meta name="keywords"
+      content="second opinion,ai review,claude code,codex,gemini,pi.dev,openrouter,quorum,consensus,agent skills" />
+   <link rel="shortcut icon" href="/favicon.ico" />
+   <link rel="stylesheet" href="../kitty-ai-tabs/docs.css" />
+   <script>
+      (function () {
+         var theme = localStorage.getItem("flurdy-doc-theme");
+         if (theme === "light" || theme === "dark") {
+            document.documentElement.dataset.theme = theme;
+         }
+      }());
+   </script>
+</head>
+
+<body>
+   <div id="ocean">
+      <main id="ship">
+         <div id="toprighter">
+            <button id="theme-toggle" type="button"
+               aria-label="Change colour theme" title="Change colour theme">
+               <span aria-hidden="true">&#9788;</span>
+               <span class="theme-label">Theme</span>
+            </button>
+            <a href="https://creativecommons.org/licenses/by-sa/2.5/">
+               <img src="/images/cc-by-sa-small.png"
+                  alt="Creative Commons Attribution-ShareAlike" />
+            </a>
+            <a href="/">
+               <img src="/images/flurdy_warped_dual_small.png"
+                  alt="flurdy" class="flurdy-small" />
+            </a>
+         </div>
+
+         <header>
+            <p class="eyebrow">AI workflow</p>
+            <h1>A second opinion. Or eight.</h1>
+            <p class="subtitle">
+               How I get my AI agents to challenge each other, from an occasional
+               peer review to a full panel of opinions.
+            </p>
+         </header>
+
+         <nav id="lookout" aria-label="Site navigation">
+            <ul>
+               <li><a href="/">flurdy</a></li>
+               <li><a href="/docs/">more docs</a></li>
+               <li><a href="https://github.com/flurdy">github</a></li>
+               <li><a href="https://github.com/flurdy/agent-skills">agent-skills</a></li>
+            </ul>
+         </nav>
+
+         <div id="jib">
+            First published: December 2026.
+         </div>
+
+         <aside id="starboard">
+            <nav aria-label="Article contents">
+               <h2>Contents</h2>
+               <ul>
+                  <li><a href="#result">The result</a></li>
+                  <li><a href="#approach">How it works</a></li>
+                  <li><a href="#requirements">Requirements</a></li>
+                  <li><a href="#install">Install the skill</a></li>
+                  <li><a href="#peer">Ask one peer</a></li>
+                  <li><a href="#unprompted">Let the agent ask</a></li>
+                  <li><a href="#panels">Configure panels</a></li>
+                  <li><a href="#quorum">Quorum or consensus</a></li>
+                  <li><a href="#sampling">An occasional odd voice</a></li>
+                  <li><a href="#checking">Check the reviewers</a></li>
+                  <li><a href="#cost">Cost and privacy</a></li>
+                  <li><a href="#references">References</a></li>
+               </ul>
+            </nav>
+         </aside>
+
+         <article id="cargo">
+            <section class="intro">
+               <p>
+                  I asked for a second opinion on a blog post. I got eight.
+                  My premium panel asks all eight reviewers, but only needs four
+                  of them to reply.
+               </p>
+               <p>
+                  Most of my work now goes through AI agents such as
+                  <a href="https://code.claude.com/docs/en/overview">Claude Code</a>,
+                  <a href="https://developers.openai.com/codex/">Codex</a> and
+                  <a href="https://pi.dev/">Pi</a>. They are confident, and often
+                  right. When they are wrong they are just as confident. A model
+                  reviewing its own work shares its own blind spots, so I ask a
+                  model from a different vendor instead.
+               </p>
+               <p>
+                  This howto shows the <code>second-opinion</code> skill I use for
+                  that: one independent peer for everyday checks, and named panels
+                  of several providers when a decision deserves more voices.
+               </p>
+            </section>
+
+            <section id="result">
+               <h2>The result</h2>
+
+               <p>
+                  A premium quorum review of a blog post draft. All eight reviewers
+                  answered, from five providers. The agent that asked then checked
+                  each claim against the repository. Abridged and anonymised:
+               </p>
+
+               <table>
+                  <thead>
+                     <tr>
+                        <th>Finding</th>
+                        <th>Raised by</th>
+                        <th>After checking</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td>One phrase could point readers to a former client</td>
+                        <td>8 of 8</td>
+                        <td>Valid. Only the author can decide.</td>
+                     </tr>
+                     <tr>
+                        <td>The main subject turns up too late</td>
+                        <td>7 of 8</td>
+                        <td>Valid. One early sentence fixes it.</td>
+                     </tr>
+                     <tr>
+                        <td>Too many sections end on a one-line punchline</td>
+                        <td>7 of 8</td>
+                        <td>Valid, but they disagreed on which ones to cut.</td>
+                     </tr>
+                     <tr>
+                        <td>Repeated words</td>
+                        <td>6 of 8</td>
+                        <td>Valid. Counted in the file.</td>
+                     </tr>
+                     <tr>
+                        <td>Two link addresses look like typos</td>
+                        <td>3 of 8</td>
+                        <td>Not a problem. They are the real published addresses.</td>
+                     </tr>
+                     <tr>
+                        <td>Linked older posts do not support the claims</td>
+                        <td>2 of 8</td>
+                        <td>Wrong. Those reviewers could not read the repository.</td>
+                     </tr>
+                     <tr>
+                        <td>The post date is in the future</td>
+                        <td>2 of 8</td>
+                        <td>Wrong.</td>
+                     </tr>
+                  </tbody>
+               </table>
+
+               <p>
+                  The most useful finding was unanimous. Two of the others were
+                  confidently wrong. Fixing the "typos" would have broken the links.
+                  And one reviewer noticed that I introduce every older post the same
+                  grumpy way. Fair. That is also my style.
+               </p>
+            </section>
+
+            <section id="approach">
+               <h2>How it works</h2>
+
+               <ol>
+                  <li>You, or your agent, invoke the skill with a mode and a question.</li>
+                  <li>
+                     The skill picks a reviewer: one <em>peer</em> from a different
+                     vendor, or every enabled route in a named <em>panel</em>.
+                  </li>
+                  <li>
+                     Local reviewers run their own CLI read-only in the current
+                     repository. Hosted OpenRouter reviewers only receive the
+                     sanitised prompt.
+                  </li>
+                  <li>
+                     The answers come back as separate opinions, with each route's
+                     status, model and any failures.
+                  </li>
+                  <li>
+                     The agent that asked checks each claim against the code or text
+                     before anything changes.
+                  </li>
+               </ol>
+
+               <p>The skill has four modes:</p>
+
+               <table>
+                  <thead>
+                     <tr>
+                        <th>Mode</th>
+                        <th>Use for</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr><td><code>ask</code></td><td>Any question: wording, a design choice, a draft</td></tr>
+                     <tr><td><code>review-pr</code></td><td>An open pull request, pinned to its head commit</td></tr>
+                     <tr><td><code>validate-plan</code></td><td>Gaps, risks and simpler alternatives in a plan</td></tr>
+                     <tr><td><code>triage-bug</code></td><td>Root-cause hypotheses and how to falsify them</td></tr>
+                  </tbody>
+               </table>
+
+               <div class="note">
+                  <strong>Reviewers advise. They never edit.</strong>
+                  Every route is read-only. Fixing, tracking or ignoring a finding
+                  stays with you and your main agent.
+               </div>
+            </section>
+
+            <section id="requirements">
+               <h2>Requirements</h2>
+
+               <ul>
+                  <li>
+                     At least one authenticated agent CLI:
+                     <code>claude</code>, <code>codex</code> or <code>gemini</code>.
+                     Two from different vendors make peer review useful;
+                  </li>
+                  <li>a client that loads skills: Claude Code, Pi or Codex;</li>
+                  <li>Python 3.10+ and <a href="https://jqlang.github.io/jq/">jq</a>;</li>
+                  <li><code>gh</code> for pull request reviews; and</li>
+                  <li>
+                     optionally an <a href="https://openrouter.ai/">OpenRouter</a>
+                     key and <code>curl</code>, for hosted reviewers in a panel.
+                  </li>
+               </ul>
+            </section>
+
+            <section id="install">
+               <h2>Install the skill</h2>
+
+               <p>
+                  The skill is part of my public
+                  <a href="https://github.com/flurdy/agent-skills">agent-skills</a>
+                  collection. Its installer links each skill into
+                  <code>~/.agents/skills/</code>, plus aliases for Claude Code and
+                  Pi, without replacing anything you already have there.
+               </p>
+
+               <pre><code class="language-bash">git clone https://github.com/flurdy/agent-skills.git
+cd agent-skills
+make dry-run   # preview the symlinks
+make apply     # install skills, agents and prompts
+make doctor    # check for broken links</code></pre>
+
+               <p>Then invoke it from your client:</p>
+
+               <table>
+                  <thead>
+                     <tr>
+                        <th>Client</th>
+                        <th>Invocation</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr><td>Claude Code</td><td><code>/second-opinion ask "&hellip;"</code></td></tr>
+                     <tr><td>Pi</td><td><code>/skill:second-opinion ask "&hellip;"</code></td></tr>
+                     <tr><td>Codex</td><td>Ask for the <code>second-opinion</code> skill by name</td></tr>
+                  </tbody>
+               </table>
+
+               <p>
+                  The collection also installs shortcut prompts for Claude Code and
+                  Pi, such as <code>/ask-peer</code>, <code>/ask-quorum</code> and
+                  <code>/ask-flash</code>.
+               </p>
+            </section>
+
+            <section id="peer">
+               <h2>Ask one peer</h2>
+
+               <p>
+                  Without <code>--agent</code> the skill asks one <em>peer</em>,
+                  chosen to differ from the model you are talking to:
+               </p>
+
+               <ul>
+                  <li>in a Claude session it asks Codex first, then Gemini;</li>
+                  <li>in a GPT or Codex session it asks Claude first, then Gemini.</li>
+               </ul>
+
+               <pre><code>/second-opinion ask "What edge cases does this migration miss?"
+/second-opinion validate-plan "Move cache invalidation to the write path..."
+/second-opinion triage-bug "Checkout sometimes returns 500 after a retry"
+/second-opinion review-pr 123</code></pre>
+
+               <p>Pick a specific reviewer, model or effort when you need to:</p>
+
+               <pre><code>/second-opinion ask "..." --agent codex
+/second-opinion ask "..." --agent claude --effort xhigh
+/second-opinion ask "..." --agent gemini --timeout 20</code></pre>
+
+               <p>
+                  One peer is the right answer most of the time. It is quick, and
+                  usually costs nothing extra on a subscription login.
+               </p>
+            </section>
+
+            <section id="unprompted">
+               <h2>Let the agent ask</h2>
+
+               <p>
+                  The nicest part is when I did not ask at all. Halfway through
+                  reading a reply I notice the agent has already checked its
+                  recommendation with a colleague, and changed its mind on one point.
+               </p>
+
+               <p>
+                  That comes from a short rule in my shared agent instructions,
+                  <code>AGENTS.md</code> or <code>CLAUDE.md</code>:
+               </p>
+
+               <pre><code>## Independent consultation
+
+- Obtain one independent, repository-grounded second opinion when a
+  consequential decision has material uncertainty. Unfamiliar code alone
+  is not a reason to consult; investigate it first.
+- Skip consultation for mechanical or easily verified work.
+- Use the `second-opinion` skill with `--agent peer`, from a different
+  vendor than the current model.
+- State why you consulted, and check its claims against the repository.</code></pre>
+
+               <div class="note">
+                  <strong>Keep the bar high.</strong>
+                  Without "consequential" and "material uncertainty" the agent
+                  will ask for a second opinion on renaming a variable.
+               </div>
+            </section>
+
+            <section id="panels">
+               <h2>Configure panels</h2>
+
+               <p>
+                  A panel is a named profile of <em>routes</em>. A route is either a
+                  local CLI with an optional model and effort, or a hosted OpenRouter
+                  model. These are mine:
+               </p>
+
+               <table>
+                  <thead>
+                     <tr>
+                        <th>Panel</th>
+                        <th>Reviewers</th>
+                        <th>Quorum</th>
+                        <th>I use it for</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                     <tr>
+                        <td><code>focused</code></td>
+                        <td>Claude and Codex, local</td>
+                        <td>2</td>
+                        <td>Everyday checks where both need to read the code</td>
+                     </tr>
+                     <tr>
+                        <td><code>flash</code></td>
+                        <td>Cheap, fast Gemini, DeepSeek and GLM flash models</td>
+                        <td>2</td>
+                        <td>A quick sanity check for a few pennies</td>
+                     </tr>
+                     <tr>
+                        <td><code>premium</code></td>
+                        <td>Claude Fable and Opus, Codex Sol and Astra locally; Kimi, Gemini Neon and Carbon, and GLM hosted</td>
+                        <td>4 of 8</td>
+                        <td>Plans, posts and anything I care about</td>
+                     </tr>
+                     <tr>
+                        <td><code>extreme</code></td>
+                        <td>Eight hosted models: Qwen, two Gemini, Grok, DeepSeek, Kimi, GLM and Mistral</td>
+                        <td>3 of 8</td>
+                        <td>Hearing something genuinely different</td>
+                     </tr>
+                  </tbody>
+               </table>
+
+               <p>
+                  Only <code>focused</code> is built in. The rest live in
+                  <code>~/.agents/second-opinion/config.json</code>, which holds
+                  route identities and thresholds but no credentials. A small
+                  example with one local panel and one hosted panel:
+               </p>
+
+               <pre><code class="language-json">{
+  "version": 1,
+  "modelPolicies": {
+    "openrouter/google/&lt;model-id&gt;": { "metered": true, "consent": "allow" }
+  },
+  "profiles": {
+    "focused": {
+      "quorum": 2,
+      "consensusQuorum": 2,
+      "routes": [
+        { "id": "claude", "kind": "local", "agent": "claude", "role": "independent review" },
+        { "id": "codex", "kind": "local", "agent": "codex", "role": "independent review" }
+      ],
+      "limits": {
+        "maxParallel": 2,
+        "maxPromptBytes": 65536,
+        "maxOutputTokensPerModel": 2000,
+        "defaultTimeoutSeconds": 600
+      }
+    },
+    "flash": {
+      "quorum": 2,
+      "consensusQuorum": 2,
+      "routes": [
+        { "id": "gemini-flash", "kind": "openrouter", "vendor": "Google",
+          "model": "openrouter/google/&lt;model-id&gt;", "role": "fast check" },
+        { "id": "deepseek-flash", "kind": "openrouter", "vendor": "DeepSeek",
+          "model": "openrouter/deepseek/&lt;model-id&gt;", "role": "fast check" },
+        { "id": "glm-flash", "kind": "openrouter", "vendor": "Z.ai",
+          "model": "openrouter/z-ai/&lt;model-id&gt;", "role": "fast check" }
+      ],
+      "limits": {
+        "maxParallel": 3,
+        "maxPromptBytes": 65536,
+        "maxOutputTokensPerModel": 4000,
+        "defaultTimeoutSeconds": 300
+      }
+    }
+  }
+}</code></pre>
+
+               <p>
+                  Replace each <code>&lt;model-id&gt;</code> with a current exact
+                  OpenRouter model. A local route can also pin
+                  <code>"model"</code> and <code>"effort"</code>, which is how one
+                  panel asks two different Claude models.
+               </p>
+
+               <p>Check the configuration offline. It runs no model and spends nothing:</p>
+
+               <pre><code>/second-opinion check-config
+/second-opinion check-config --panel flash</code></pre>
+
+               <p>Then ask a panel:</p>
+
+               <pre><code>/second-opinion ask "..." --agent quorum --panel focused
+/second-opinion ask "..." --agent quorum              # premium by default
+/second-opinion validate-plan "..." --agent consensus --panel extreme</code></pre>
+
+               <p>
+                  In plain language, "focused quorum", "flash quorum" and just
+                  "quorum" (premium) select the same panels.
+               </p>
+            </section>
+
+            <section id="quorum">
+               <h2>Quorum or consensus</h2>
+
+               <p>
+                  Both run every enabled route in the panel exactly once. They differ
+                  in what they promise afterwards:
+               </p>
+
+               <dl>
+                  <dt>Quorum</dt>
+                  <dd>
+                     Did enough reviewers reply? Coverage only. Two models from the
+                     same vendor count as two replies. You get the separate opinions.
+                  </dd>
+                  <dt>Consensus</dt>
+                  <dd>
+                     Quorum, plus replies from at least <code>consensusQuorum</code>
+                     different providers. Only then are the claims compared: where
+                     they agree, disagree, or repeat the same assumption.
+                  </dd>
+               </dl>
+
+               <p>
+                  Try it with the built-in panel: keep <code>--panel focused</code>
+                  and swap <code>--agent quorum</code> for
+                  <code>--agent consensus</code>. Same two reviewers, a stricter
+                  reading.
+               </p>
+
+               <div class="warning">
+                  <strong>Agreement is not correctness.</strong>
+                  Seven reviewers agreeing on a wrong assumption is still wrong.
+                  A single well-evidenced concern can matter more than a majority.
+               </div>
+            </section>
+
+            <section id="sampling">
+               <h2>An occasional odd voice</h2>
+
+               <p>
+                  Sometimes one random reviewer is enough, just not always the same
+                  one. <code>--sample</code> picks that many routes from a panel,
+                  preferring different providers and skipping the current one:
+               </p>
+
+               <pre><code>/second-opinion ask "..." --agent quorum --panel premium --sample 1
+/second-opinion ask "..." --agent quorum --panel extreme --sample 3 --sample-seed s1</code></pre>
+
+               <p>The reported seed repeats the same choice later.</p>
+            </section>
+
+            <section id="checking">
+               <h2>Check the reviewers</h2>
+
+               <p>
+                  Eight opinions are not eight votes. They are eight lists of claims,
+                  and some will be wrong. Look again at <a href="#result">the
+                  result</a>: the reviewers that called the date wrong and the links
+                  unsupported could not see the repository. They guessed.
+               </p>
+
+               <ol>
+                  <li>Check each finding against the code, diff, tests or text.</li>
+                  <li>Keep well-evidenced concerns, even when only one reviewer raised them.</li>
+                  <li>Drop repeated guesses. Repetition is not evidence.</li>
+                  <li>Leave real disagreement as an open question for you, not a majority vote.</li>
+                  <li>Only then fix, defer or track what survives.</li>
+               </ol>
+
+               <p>
+                  Let your main agent do the first pass, then read its verdicts. The
+                  decision stays yours.
+               </p>
+            </section>
+
+            <section id="cost">
+               <h2>Cost and privacy</h2>
+
+               <ul>
+                  <li>
+                     <strong>Local reviewers</strong> can read files in the current
+                     repository and send them to their provider. Only use them where
+                     that is acceptable.
+                  </li>
+                  <li>
+                     <strong>OpenRouter reviewers</strong> see only the prompt, have
+                     no tools, and cost credits. Give them a sanitised extract, not a
+                     file name they cannot open.
+                  </li>
+                  <li>
+                     <strong>Spending</strong> on hosted models asks for approval
+                     each time, unless an exact model has
+                     <code>"consent": "allow"</code> in your config. Nothing is
+                     inferred from the panel or provider.
+                  </li>
+                  <li>
+                     <strong>Failures</strong> are reported, never silently retried
+                     or replaced with another model.
+                  </li>
+               </ul>
+
+               <div class="warning">
+                  <strong>Never ask a panel to review secrets.</strong>
+                  The skill strips obvious credentials, but private keys,
+                  <code>.env</code> files and personal data should not be in the
+                  question in the first place.
+               </div>
+            </section>
+
+            <section id="references">
+               <h2>References</h2>
+               <ul>
+                  <li>
+                     <a href="https://github.com/flurdy/agent-skills/tree/main/skills/second-opinion">
+                        second-opinion skill and README
+                     </a>
+                  </li>
+                  <li>
+                     <a href="https://github.com/flurdy/agent-skills/blob/main/skills/second-opinion/references/review-panels.md">
+                        Panel configuration reference
+                     </a>
+                  </li>
+                  <li>
+                     <a href="https://github.com/flurdy/agent-skills">
+                        flurdy/agent-skills
+                     </a>
+                  </li>
+                  <li>
+                     <a href="https://openrouter.ai/models">
+                        OpenRouter models
+                     </a>
+                  </li>
+                  <li>
+                     <a href="../kitty-ai-tabs/">
+                        Useful Kitty tab titles for Claude Code, Codex and Pi
+                     </a>
+                  </li>
+               </ul>
+            </section>
+         </article>
+
+         <footer>
+            <nav aria-label="Footer navigation">
+               <a href="/">flurdy</a>
+               <a href="/docs/">more docs</a>
+               <a href="/contact/">contact</a>
+            </nav>
+         </footer>
+      </main>
+   </div>
+   <script>
+      (function () {
+         var key = "flurdy-doc-theme";
+         var root = document.documentElement;
+         var button = document.getElementById("theme-toggle");
+         var icon = button.querySelector("[aria-hidden]");
+         var label = button.querySelector(".theme-label");
+         function currentTheme() {
+            return root.dataset.theme ||
+               (window.matchMedia("(prefers-color-scheme: dark)").matches
+                  ? "dark" : "light");
+         }
+         function render() {
+            var explicit = root.dataset.theme;
+            var current = currentTheme();
+            icon.textContent = current === "dark" ? "\u263e" : "\u2600";
+            label.textContent = explicit ? current : "auto";
+            button.title = "Theme: " + (explicit || "automatic");
+         }
+         button.addEventListener("click", function () {
+            var explicit = root.dataset.theme;
+            var next = explicit === "light"
+               ? "dark"
+               : explicit === "dark"
+                  ? ""
+                  : currentTheme() === "dark" ? "light" : "dark";
+            if (next) {
+               root.dataset.theme = next;
+               localStorage.setItem(key, next);
+            } else {
+               delete root.dataset.theme;
+               localStorage.removeItem(key);
+            }
+            render();
+         });
+         window.matchMedia("(prefers-color-scheme: dark)")
+            .addEventListener("change", render);
+         render();
+      }());
+   </script>
+</body>
+</html>
