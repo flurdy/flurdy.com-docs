@@ -399,9 +399,8 @@ get a consensus second opinion on the design</code></pre>
                </p>
 
                <p>
-                  That comes from two short blocks in my shared user instructions
-                  (<code>AGENTS.md</code> or <code>CLAUDE.md</code>). First, when the
-                  agent should consult a peer on its own:
+                  I tell the agent when to consult a peer in my shared user
+                  instructions (<code>AGENTS.md</code> or <code>CLAUDE.md</code>):
                </p>
 
                <pre><code>## Independent consultation
@@ -415,25 +414,27 @@ get a consensus second opinion on the design</code></pre>
 - State why you consulted, and check its claims against the repository.</code></pre>
 
                <p>
-                  Second, if you want subscription peer calls to run without stopping
-                  to ask about billing each time, declare which CLI subscription
-                  models you accept in those same user instructions:
+                  I keep billing separate. To avoid a billing prompt for every
+                  Claude or Codex peer review, I list the models I’m happy to use
+                  on my subscriptions in <code>~/.agents/second-opinion/config.json</code>.
+                  If you already have a <a href="#panels">panel config</a>, add
+                  <code>subscriptionRoutes</code> alongside <code>profiles</code>:
                </p>
 
-               <pre><code class="language-yaml">review-subscription-policy:
-  claude:
-    login: claude.ai
-    models: [opus, fable]
-  codex:
-    login: ChatGPT
-    models: [gpt-6.2-sol, gpt-6.3-astra]</code></pre>
+               <pre><code class="language-json">{
+  "version": 1,
+  "subscriptionRoutes": {
+    "claude": ["opus", "fable"],
+    "codex": ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"]
+  },
+  "profiles": {}
+}</code></pre>
 
                <p>
-                  Before invoking a declared route, the skill checks that the CLI is
-                  logged in with that subscription and that no API-key override is
-                  set. Without this block, every peer call pauses to confirm billing.
-                  It is a standing preference for normal subscription usage, not a
-                  guarantee of zero extra cost.
+                  The subscription check looks for an exact model match, a
+                  Claude.ai or ChatGPT login in the corresponding CLI and no API
+                  override. If any check fails, the agent asks you to confirm
+                  billing. A subscription is not a guarantee of zero extra cost.
                </p>
 
                <div class="note">
@@ -490,26 +491,26 @@ get a consensus second opinion on the design</code></pre>
                   </thead>
                   <tbody>
                      <tr>
-                        <td><code>focused</code> (built-in)</td>
-                        <td>Claude and Codex, local</td>
+                        <td><code>focused</code></td>
+                        <td>I pin the built-in pair to Claude Fable and Codex Astra locally</td>
                         <td>2 of 2</td>
                         <td>Everyday code reviews where both need to read the repo</td>
                      </tr>
                      <tr>
                         <td><code>flash</code></td>
-                        <td>Gemini Hydrogen and Gemini Flash aliases, DeepSeek Flash and GLM Flash</td>
-                        <td>2 of 4</td>
+                        <td>Gemini Hydrogen, Claude Haiku, GPT Luna, DeepSeek Flash and GLM Flash, all hosted</td>
+                        <td>2 of 5</td>
                         <td>Quick hosted sanity check</td>
                      </tr>
                      <tr>
                         <td><code>premium</code></td>
-                        <td>Claude Fable and Opus, Codex Sol and Astra locally; Kimi, Gemini Neon, Gemini Carbon and GLM hosted</td>
+                        <td>Claude Fable and Opus, Codex Sol and Astra locally; Kimi, Gemini Neon, DeepSeek Pro and GLM hosted</td>
                         <td>4 of 8</td>
                         <td>Plans, articles and anything I care about</td>
                      </tr>
                      <tr>
                         <td><code>extreme</code></td>
-                        <td>Eight hosted models: Qwen, two Gemini, Grok, DeepSeek, Kimi, GLM and Mistral</td>
+                        <td>Eight hosted models from eight providers: Qwen, MiniMax, Gemini Carbon, Grok, DeepSeek Pro, Kimi, Xiaomi MiMo and Mistral</td>
                         <td>3 of 8</td>
                         <td>A wider spread of providers and viewpoints</td>
                      </tr>
@@ -520,10 +521,12 @@ get a consensus second opinion on the design</code></pre>
 
                <p>
                   Save your own panels to
-                  <code>~/.agents/second-opinion/config.json</code>. You do not need
-                  to repeat <code>focused</code> unless you want to override it.
+                  <code>~/.agents/second-opinion/config.json</code>. If you used
+                  the subscription example above, keep <code>subscriptionRoutes</code>
+                  and add the policies and profile below. You do not need to repeat
+                  <code>focused</code> unless you want to override it.
                   This starter <code>flash</code> profile uses three OpenRouter
-                  <code>-latest</code> routes rather than my four. The example
+                  <code>-latest</code> routes rather than my five. The example
                   shows what happens when one route is on <code>ask</code>, one
                   is pre-approved with <code>allow</code> and one has no policy.
                </p>
@@ -550,22 +553,19 @@ get a consensus second opinion on the design</code></pre>
           "kind": "openrouter",
           "vendor": "Google",
           "model": "openrouter/~google/gemini-flash-latest",
-          "effort": "high",
-          "role": "fast check"
+          "effort": "high"
         },
         {
           "id": "deepseek-flash",
           "kind": "openrouter",
           "vendor": "DeepSeek",
-          "model": "openrouter/~deepseek/deepseek-flash-latest",
-          "role": "fast check"
+          "model": "openrouter/~deepseek/deepseek-flash-latest"
         },
         {
           "id": "glm-flash",
           "kind": "openrouter",
           "vendor": "Z.ai",
-          "model": "openrouter/~z-ai/glm-flash-latest",
-          "role": "fast check"
+          "model": "openrouter/~z-ai/glm-flash-latest"
         }
       ],
       "limits": {
@@ -579,8 +579,9 @@ get a consensus second opinion on the design</code></pre>
 }</code></pre>
 
                <p>
-                  <code>role</code> labels a reviewer in reports. It doesn’t change
-                  the prompt the reviewer receives.
+                  <code>role</code> is optional and defaults to
+                  <code>independent review</code>. It labels a reviewer in reports
+                  and consent prompts. It doesn’t change the prompt the reviewer receives.
                </p>
 
                <p>
