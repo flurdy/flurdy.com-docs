@@ -795,9 +795,10 @@ get a consensus second opinion on the design</code></pre>
                <p>
                   Ask eight reviewers and you may well be sharing your question
                   with eight different providers, each with their own data handling
-                  and retention policies. For a code review on OpenRouter, I usually
-                  send just the diff and enough context to make sense of it, not the
-                  whole repository.
+                  and retention policies. If you use OpenRouter, it receives your
+                  question too. For a code review on OpenRouter, I usually send just
+                  the diff and enough context to make sense of it, not the whole
+                  repository.
                </p>
 
                <p>
@@ -819,8 +820,9 @@ get a consensus second opinion on the design</code></pre>
                   </li>
                   <li>
                      <strong>Sanitising prompts:</strong> the skill instructs the
-                     calling agent to remove secrets before sending — no script does
-                     this automatically. Do not put credentials, private keys,
+                     calling agent to remove secrets and sensitive data before
+                     sending — no script does this automatically. Do not put
+                     credentials, private keys,
                      <code>.env</code> files or sensitive client data in a review
                      prompt.
                   </li>
