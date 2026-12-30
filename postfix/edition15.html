@@ -4018,11 +4018,11 @@ tar cf mail.xxxxx.tar  mail-*.xxxxx.tgz </code>
 	<h3>SPF</h3>
 
    	<p>
-   		<a href="http://www.openspf.org/">SPF</a> restricts which servers can send mail on behalf of your domains, and is an open design.
+   		<a href="https://en.wikipedia.org/wiki/Sender_Policy_Framework">SPF</a> restricts which servers can send mail on behalf of your domains, and is an open design.
    	</p>
 		<h4>SPF DNS configuration</h4>
 		<p>
-			The OpenSPF site has some nice <a href="http://www.openspf.org/Tools">SPF generation tools</a> to set up your SPF configuration.
+			You can use an <a href="https://intodns.ai/tools/spf-generator">SPF generator</a> to set up your SPF configuration.
 		</p>
 		<p>
 			But the way I have my setup, is generally one domain with detailed SPF in its DNS, then all other domains just with an SPF alias to it.
@@ -4158,7 +4158,7 @@ permit
 	<a name="ext_srs"></a>
       <h4>SPF solution: SRS</h4>
       <p>
-         <a href="http://www.openspf.org/SRS">SRS, Sender Rewriting Scheme</a>
+         <a href="https://intodns.ai/learn/sender-rewriting-scheme">SRS, Sender Rewriting Scheme</a>
          allows emails to be forwarded that SPF wont reject.
          It does this by changing the "<em>MAIL FROM</em>" email address
          to one of the forwarding server. And also supports
